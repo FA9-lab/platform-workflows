@@ -13,6 +13,8 @@ Reusable GitHub Actions workflows used by the platform's generated deployment re
 | `terraform-ci.yml` | any | none (format and validate only) |
 
 All Terraform workflows also need `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`.
+They accept an optional `WORKLOADS_PRINCIPAL_ID` secret, passed to Terraform as
+`TF_VAR_workloads_principal_id` (used by the resource group path only).
 
 The plan identity can only be used by `pull_request` runs and has read-only access.
 The apply identity can only be used by runs on `refs/heads/main`. The workflows also
