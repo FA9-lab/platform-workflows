@@ -28,6 +28,9 @@ on:
         required: true
       AZURE_SUBSCRIPTION_ID:
         required: true
+      WORKLOADS_PRINCIPAL_ID:
+        description: Object ID of the workloads identity (used by the resource group path only)
+        required: false
 
 permissions:
   id-token: write
@@ -43,6 +46,7 @@ jobs:
       ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID_PLAN }}
       ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_workloads_principal_id: ${{ secrets.WORKLOADS_PRINCIPAL_ID }}
       DEPLOYMENT_NAME: ${{ inputs.deployment-name }}
       STATE_STORAGE_ACCOUNT: "tfstatefa9lab1234"
       STATE_CONTAINER: "tfstate"
