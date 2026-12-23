@@ -1,3 +1,4 @@
+# Read-only. Uses the PLAN identity, which is trusted only for pull_request events.
 name: Terraform Plan
 
 on:
@@ -16,12 +17,12 @@ on:
         default: "."
 
       deployment-name:
-        description: Canonical platform deployment name
+        description: Canonical platform deployment name (becomes the state key)
         required: true
         type: string
 
     secrets:
-      AZURE_CLIENT_ID:
+      AZURE_CLIENT_ID_PLAN:
         required: true
       AZURE_TENANT_ID:
         required: true
@@ -39,9 +40,12 @@ jobs:
 
     env:
       ARM_USE_OIDC: "true"
-      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID_PLAN }}
       ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      DEPLOYMENT_NAME: ${{ inputs.deployment-name }}
+      STATE_STORAGE_ACCOUNT: "tfstatefa9lab1234"
+      STATE_CONTAINER: "tfstate"
 
     defaults:
       run:
@@ -54,7 +58,7 @@ jobs:
       - name: Azure Login via OIDC
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID_PLAN }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
@@ -67,10 +71,9 @@ jobs:
         run: |
           terraform init \
             -input=false \
-            -backend-config="resource_group_name=rg-platform-lab" \
-            -backend-config="storage_account_name=tfstatefa9lab1234" \
-            -backend-config="container_name=tfstate" \
-            -backend-config="key=${{ inputs.deployment-name }}.tfstate" \
+            -backend-config="storage_account_name=${STATE_STORAGE_ACCOUNT}" \
+            -backend-config="container_name=${STATE_CONTAINER}" \
+            -backend-config="key=${DEPLOYMENT_NAME}.tfstate" \
             -backend-config="use_oidc=true" \
             -backend-config="use_azuread_auth=true"
 
